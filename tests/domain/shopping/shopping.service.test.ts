@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import dayjs from "dayjs";
-import { planShoppingCycle } from "../../src/domain/shopping.service";
-import type { Product } from "../../src/domain/shopping.types";
+import { planShoppingCycle } from "../../../src/domain/shopping/shopping.service";
+import type { Product } from "../../../src/domain/shopping/shopping.types";
 
 const UUID_CANASTA = "01950a1b-7c3e-7000-8000-000000000001";
 const UUID_ACEITE = "01950a1b-7c3e-7000-8000-000000000002";
@@ -12,7 +12,7 @@ const UUID_REFRESCO = "01950a1b-7c3e-7000-8000-000000000006";
 
 describe("shopping.service — Integración End-to-End", () => {
   it("CA-03: Escenario Maestro (RD$ 8,000 -> Costo Final RD$ 7,600 -> Sobrante RD$ 400 -> +120 Ahorro / +280 Deuda)", () => {
-    const products: Product[] = [
+    const products: readonly Product[] = [
       {
         id: UUID_CANASTA,
         name: "Canasta Vital Base",
@@ -60,13 +60,13 @@ describe("shopping.service — Integración End-to-End", () => {
       },
     ];
 
-    const substituteCatalog: Product[] = [
+    const substituteCatalog: readonly Product[] = [
       {
         id: UUID_ACEITE_ALT,
         name: "Aceite Marca Propia",
         functionalCategory: "aceites",
         unitOfMeasure: "unidad",
-        unitPrice: 1350, // Ahorro de RD$ 150
+        unitPrice: 1350,
         yieldDays: 15,
         impactLevel: "CRITICO",
       },
@@ -86,9 +86,7 @@ describe("shopping.service — Integración End-to-End", () => {
       inventory: [],
       substituteCatalog,
       scoringOptions: {
-        priorityOverrides: {
-          [UUID_SALSA]: "MEDIA", // Salsa gourmet entra en MEDIA como en el escenario maestro
-        },
+        priorityOverrides: { [UUID_SALSA]: "MEDIA" },
       },
       applyFunctionalSubstitutions: true,
     });
@@ -98,22 +96,18 @@ describe("shopping.service — Integración End-to-End", () => {
 
     const { data } = result;
 
-    // 1. Cascada inicial detecta RD$ 9,400 y déficit operativo de RD$ 1,400
     expect(data.initialCascade.costs.totalProjectedCost).toBe(9400);
     expect(data.initialCascade.status).toBe("DEFICIT_OPERATIVO");
     expect(data.initialCascade.totalDeficit).toBe(1400);
 
-    // 2. Optimización poda Refrescos (BAJA) y Salsa gourmet (MEDIA) + sustituye Aceite (-RD$ 150)
     expect(data.optimization.prunedItems).toHaveLength(2);
     expect(data.optimization.appliedSubstitutions).toHaveLength(1);
     expect(data.optimization.appliedSubstitutions[0]?.totalSavings).toBe(150);
 
-    // 3. Cascada final: RD$ 7,600 con sobrante de RD$ 400
     expect(data.finalCascade.status).toBe("SOBRANTE");
     expect(data.finalCascade.totalAllocated).toBe(7600);
     expect(data.finalCascade.surplus).toBe(400);
 
-    // 4. KPIs y Distribuidor Babilónico
     expect(data.kpis.vitalCoveragePercent).toBe(100);
     expect(data.kpis.isDeficientPurchase).toBe(false);
     expect(data.kpis.surplusRatePercent).toBe(5);

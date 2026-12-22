@@ -1,9 +1,8 @@
 {
   "dependencies": {
-    "@prisma/adapter-libsql": "7",
-    "@prisma/client": "7",
     "dayjs": "^1.11.23",
     "decimal.js": "^10.6.0",
+    "drizzle-orm": "^0.45.4",
     "zod": "^4.6.7"
   },
   "name": "babilon_shop_gold",
@@ -15,7 +14,7 @@
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "prisma": "7"
+    "drizzle-kit": "^0.31.11"
   },
   "peerDependencies": {
     "typescript": "^7"

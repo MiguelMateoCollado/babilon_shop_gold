@@ -4,6 +4,7 @@
     "dayjs": "^1.11.23",
     "decimal.js": "^10.6.0",
     "drizzle-orm": "^1.0.0-rc.6",
+    "elysia": "^1.4.34",
     "zod": "^4.6.7"
   },
   "name": "babilon_shop_gold",

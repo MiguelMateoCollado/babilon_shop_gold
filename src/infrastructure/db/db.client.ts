@@ -1,33 +1,29 @@
-import { Database } from "bun:sqlite";
-import { type BunSQLiteDatabase, drizzle } from "drizzle-orm/bun-sqlite";
-
+import { type Client, createClient } from "@libsql/client";
+import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 export interface DbClientOptions {
-  readonly databaseUrl?: string;
+  readonly url?: string;
+  readonly authToken?: string;
 }
 
 export interface DbClient {
-  readonly db: BunSQLiteDatabase;
-  readonly sqlite: Database;
+  readonly db: LibSQLDatabase;
+  readonly client: Client;
   readonly close: () => void;
 }
-
 export const createDbClient = (options: DbClientOptions = {}): DbClient => {
-  const filename =
-    options.databaseUrl ?? process.env["DATABASE_URL"] ?? "./dev.db";
-  const sqlite = new Database(filename, { create: true });
+  const url = options.url ?? process.env["DATABASE_URL"] ?? "file:./dev.db";
+  const authToken = options.authToken ?? process.env["DATABASE_AUTH_TOKEN"];
 
-  // Activa integridad referencial (ON DELETE CASCADE)
-  sqlite.run("PRAGMA foreign_keys = ON;");
+  const client = createClient({
+    url,
+    ...(authToken ? { authToken } : {}),
+  });
 
-  if (filename !== ":memory:") {
-    sqlite.run("PRAGMA journal_mode = WAL;");
-  }
-
-  const db = drizzle(sqlite);
+  const db = drizzle({ client });
 
   return {
     db,
-    sqlite,
-    close: () => sqlite.close(),
+    client,
+    close: () => client.close(),
   };
 };

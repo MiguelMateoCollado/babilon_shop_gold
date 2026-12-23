@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Product {
+  id                 String         @id
+  name               String
+  functionalCategory String
+  unitOfMeasure      String
+  unitPrice          Float
+  yieldDays          Float
+  impactLevel        String         @default("OPERATIVO")
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  inventory          InventoryItem?
+
+  @@index([functionalCategory])
+}
+
+model InventoryItem {
+  productId       String    @id
+  currentQuantity Float
+  expirationDate  DateTime?
+  updatedAt       DateTime  @updatedAt
+  product         Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ShoppingCycle {
+  id                   String      @id
+  cycleStartDate       DateTime
+  budgetCap            Float
+  horizonDays          Int
+  priceBufferPercent   Float
+  savingsPercent       Float
+  debtPercent          Float
+  deficitStrategy      String
+  finalStatus          String
+  totalAllocated       Float
+  surplus              Float
+  savingsAmount        Float
+  debtAmount           Float
+  vitalCoveragePercent Float
+  vitalPressurePercent Float
+  cartQualityScore     Float
+  createdAt            DateTime    @default(now())
+  items                CycleItem[]
+
+  @@index([createdAt])
+}
+
+model CycleItem {
+  id                 String        @id
+  cycleId            String
+  productId          String
+  productName        String
+  functionalCategory String
+  priority           String
+  netQuantity        Float
+  unitPrice          Float
+  totalCost          Float
+  costBenefitScore   Float
+  status             String
+  cycle              ShoppingCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+
+  @@index([cycleId])
+}

@@ -1,7 +1,10 @@
 {
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "dayjs": "^1.11.23",
     "decimal.js": "^10.6.0",
+    "drizzle-orm": "^1.0.0-rc.6",
+    "elysia": "^1.4.34",
     "zod": "^4.6.7"
   },
   "name": "babilon_shop_gold",
@@ -9,10 +12,12 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "start": "bun index.ts"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "drizzle-kit": "^1.0.0-rc.6"
   },
   "peerDependencies": {
     "typescript": "^7"

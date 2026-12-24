@@ -19,6 +19,8 @@ export interface PersistedCycleItem {
   readonly totalCost: number;
   readonly costBenefitScore: number;
   readonly status: ShoppingItemStatus;
+  readonly isPurchased: boolean;
+  readonly purchasedAt: Date | null;
 }
 
 export interface PersistedShoppingCycle {

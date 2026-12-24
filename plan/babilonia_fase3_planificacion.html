@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Babilonia Compras — Fase 3: Especificación, Plan Técnico y Checklist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1115;
+        --surface: #11181e;
+        --surface-subtle: #18222a;
+        --text: #e6edf3;
+        --text-muted: #94a3b8;
+        --border: rgba(226, 232, 240, 0.11);
+        --border-strong: rgba(226, 232, 240, 0.2);
+        --accent: #2dd4bf;
+        --accent-soft: rgba(45, 212, 191, 0.14);
+        --gold: #fbbf24;
+        --gold-soft: rgba(251, 191, 36, 0.15);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.15);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1115;
+      --surface: #11181e;
+      --surface-subtle: #18222a;
+      --text: #e6edf3;
+      --text-muted: #94a3b8;
+      --border: rgba(226, 232, 240, 0.11);
+      --border-strong: rgba(226, 232, 240, 0.2);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15.5px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .mono {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 28px 20px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .progress-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 220ms ease;
+    }
+    .progress-meta {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    nav.toc {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    nav.toc a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      transition: background 150ms ease, color 150ms ease;
+    }
+    nav.toc a:hover, nav.toc a:focus-visible {
+      background: var(--surface-subtle);
+      color: var(--text);
+      outline: none;
+    }
+    nav.toc a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .theme-box {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .theme-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .theme-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .theme-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .theme-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    main.content {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 44px 88px;
+    }
+
+    header.hero {
+      padding: 28px 32px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 32px;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge.gold { background: var(--gold-soft); color: var(--gold); }
+    .hero h2 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 72ch;
+      color: var(--text-muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .kpi {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); }
+    .kpi-val {
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.015em;
+    }
+
+    section.doc-section {
+      margin-bottom: 36px;
+      padding: 28px 32px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    section.doc-section > h3 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+    section.doc-section > .lead {
+      margin: 0 0 22px;
+      color: var(--text-muted);
+      font-size: 14.5px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .panel {
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+    .panel h4 {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .panel ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-subtle);
+      font-weight: 600;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .ca-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .ca-card {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+    .ca-id {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .ca-title { font-weight: 700; margin-bottom: 8px; font-size: 14.5px; }
+    .ca-card p { margin: 4px 0; font-size: 13.5px; color: var(--text-muted); }
+    .ca-card strong { color: var(--text); }
+
+    pre.tree {
+      margin: 0;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-btn, .action-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    html[data-theme="dark"] .filter-btn[aria-pressed="true"] { color: #06201d; }
+    .action-btn.danger { color: var(--danger); border-color: rgba(248, 113, 113, 0.35); }
+
+    .milestone-group { margin-bottom: 22px; }
+    .milestone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .task-item {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 140ms ease, opacity 140ms ease;
+    }
+    .task-item:hover { border-color: var(--border-strong); }
+    .task-item.completed { opacity: 0.72; }
+    .task-item.completed .task-title { text-decoration: line-through; color: var(--text-muted); }
+
+    .task-check {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .task-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .task-id {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .task-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+    .task-title { font-weight: 700; font-size: 15px; }
+    .task-desc { margin: 4px 0 10px; font-size: 13.8px; color: var(--text-muted); }
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .task-meta span strong { color: var(--text); font-weight: 600; }
+
+    .callout {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--accent);
+      background: var(--surface-subtle);
+      font-size: 13.8px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      main.content { padding: 24px 18px 64px; }
+      section.doc-section, header.hero { padding: 20px 18px; }
+      .kpi-grid, .two-col { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid, .two-col { grid-template-columns: 1fr; }
+    }
+    @media print {
+      aside.sidebar, .toolbar { display: none !important; }
+      main.content { max-width: none; padding: 0; }
+      section.doc-section, header.hero, .task-item { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Navegación de Fase 3">
+      <div class="brand">
+        <span class="brand-eyebrow"><span class="brand-dot"></span>Babilonia Compras</span>
+        <h1>Fase 3 · SDD Workspace</h1>
+        <p>Escritorio Electrobun + App Móvil Nativa + BD Compartida</p>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-top">
+          <span>Checklist Fase 3</span>
+          <span class="tabular" id="progressRatio">0 / 10</span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-meta" id="progressPercent">0% completado · Guardado local</div>
+      </div>
+
+      <nav class="toc" aria-label="Secciones del documento">
+        <a href="#resumen" class="active">1. Resumen y Alcance</a>
+        <a href="#requisitos">2. Requisitos (RF / RNF)</a>
+        <a href="#aceptacion">3. Criterios de Aceptación</a>
+        <a href="#arquitectura">4. Plan Técnico y Contratos</a>
+        <a href="#checklist">5. Checklist (T-20 a T-29)</a>
+      </nav>
+
+      <div class="theme-box">
+        <span style="font-size:12px;font-weight:600;color:var(--text-muted);">Tema (auto navegador)</span>
+        <div class="theme-buttons">
+          <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">Auto</button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Claro</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="hero" id="resumen">
+        <div class="hero-badges">
+          <span class="badge">Fase 3 · UX/UI y Ejecución</span>
+          <span class="badge gold">Electrobun Desktop</span>
+          <span class="badge">App Móvil Nativa</span>
+          <span class="badge gold">BD Compartida (@libsql/client)</span>
+        </div>
+        <h2>Especificación, Plan Técnico y Checklist de la Fase 3</h2>
+        <p>
+          Separación estricta entre planificación en escritorio (Electrobun + React + Tailwind) y ejecución en pasillo
+          mediante una app móvil nativa de solo checklist, sincronizando el estado de compra (<code>comprado / pendiente</code>)
+          sobre una base de datos compartida agnóstica al proveedor.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Tareas atómicas</div>
+            <div class="kpi-val">10 (T-20 → T-29)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Nuevos endpoints</div>
+            <div class="kpi-val">2 REST + CORS</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Criterios E2E</div>
+            <div class="kpi-val">CA-10 a CA-14</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Moneda operativa</div>
+            <div class="kpi-val">RD$ (2 dec.)</div>
+          </div>
+        </div>
+      </header>
+
+      <section class="doc-section">
+        <h3>1. Resumen y Alcance</h3>
+        <p class="lead">Fronteras explícitas para evitar <em>scope creep</em> y proteger el principio de ejecución sin distracciones en el supermercado.</p>
+
+        <div class="two-col">
+          <div class="panel">
+            <h4>In-Scope (Incluido)</h4>
+            <ul>
+              <li><strong>Escritorio (Electrobun):</strong> CRUD de catálogo (<code>/api/products</code>), control rápido de inventario (<code>/api/inventory</code>), simulación en cascada (<code>ALTA / MEDIA / BAJA</code>), confirmación de ciclo, historial y Acelerador Babilónico.</li>
+              <li><strong>Móvil Nativo:</strong> Checklist táctil exclusivo del último ciclo confirmado con progreso en RD$ y áreas táctiles ≥ 44×44 px.</li>
+              <li><strong>Sincronización compartida:</strong> Estado <code>isPurchased</code> / <code>purchasedAt</code> persistido en BD remota compartida con cola offline idempotente.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h4>Out-of-Scope (Excluido)</h4>
+            <ul>
+              <li>Planificar ciclos, editar catálogo/inventario o ver estadísticas históricas desde la app móvil.</li>
+              <li>Gráficos históricos avanzados de 5 KPIs, alertas Pareto interactivas o compra por escala (Fase 4).</li>
+              <li>Escaneo de códigos de barras, OCR de recibos, integraciones bancarias o multiusuario.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="requisitos">
+        <h3>2. Requisitos Funcionales y No Funcionales</h3>
+        <p class="lead">Trazabilidad directa entre las capacidades de escritorio, móvil nativo y sincronización.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Entorno</th>
+                <th>Requisito</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">RF-16</td><td>Escritorio</td><td>Gestión completa de catálogo con validaciones en español (precio, rendimiento, unidad).</td></tr>
+              <tr><td class="mono">RF-17</td><td>Escritorio</td><td>Actualización rápida de inventario en casa y fecha de vencimiento opcional.</td></tr>
+              <tr><td class="mono">RF-18</td><td>Escritorio</td><td>Formulario de simulación (<code>budgetCap</code>, <code>horizonDays</code>, buffer 0–5%, sliders sincronizados a 100%).</td></tr>
+              <tr><td class="mono">RF-19</td><td>Escritorio</td><td>Visualización en cascada (<code>ALTA/MEDIA/BAJA</code>), cubiertos por inventario y alertas de déficit crítico.</td></tr>
+              <tr><td class="mono">RF-20</td><td>Escritorio</td><td>Confirmación de ciclo, desglose de sobrante (ahorro/deuda) y actualización del Acelerador Babilónico.</td></tr>
+              <tr><td class="mono">RF-21</td><td>Escritorio</td><td>Historial ordenado del ciclo más reciente al más antiguo con consulta de snapshot inmutable.</td></tr>
+              <tr><td class="mono">RF-22</td><td>Móvil Nativo</td><td>Mostrar únicamente ítems aprobados o sustituidos activos del último ciclo confirmado.</td></tr>
+              <tr><td class="mono">RF-23</td><td>Móvil Nativo</td><td>Prohibición funcional de controles de planificación, edición de catálogo/inventario o estadísticas.</td></tr>
+              <tr><td class="mono">RF-24</td><td>Móvil Nativo</td><td>Checklist táctil con cantidad neta, unidad, precio estimado en RD$ y barra de progreso en vivo.</td></tr>
+              <tr><td class="mono">RF-25</td><td>Sincronización</td><td>Sincronizar <code>comprado / pendiente</code> en la BD compartida con cola local offline y reinicio ante nuevo <code>cycleId</code>.</td></tr>
+              <tr><td class="mono">RNF-09..13</td><td>Transversal</td><td>Ventana nativa Electrobun, ergonomía con una mano (≥ 44×44 px), tolerancia offline, RD$ tabular y cero recálculo en UI.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-section" id="aceptacion">
+        <h3>3. Criterios de Aceptación</h3>
+        <p class="lead">Escenarios verificables para validar el comportamiento en escritorio, móvil nativo y red compartida.</p>
+
+        <div class="ca-grid">
+          <div class="ca-card">
+            <div class="ca-id">CA-10</div>
+            <div class="ca-title">Simulación sin efectos secundarios</div>
+            <p><strong>Given:</strong> Catálogo cargado y 0 ciclos confirmados.</p>
+            <p><strong>When:</strong> Simula RD$ 8,000, 15 días, 30/70.</p>
+            <p><strong>Then:</strong> Muestra cascada y sobrante; historial sigue en 0.</p>
+          </div>
+          <div class="ca-card">
+            <div class="ca-id">CA-11</div>
+            <div class="ca-title">Sincronización 100% en sliders</div>
+            <p><strong>Given:</strong> Planificador abierto en escritorio.</p>
+            <p><strong>When:</strong> Ajusta % Ahorro a 35%.</p>
+            <p><strong>Then:</strong> % Deuda pasa a 65%; bloquea sumas ≠ 100%.</p>
+          </div>
+          <div class="ca-card">
+            <div class="ca-id">CA-12</div>
+            <div class="ca-title">Confirmación y Acelerador Babilónico</div>
+            <p><strong>Given:</strong> Simulación con sobrante RD$ 400 (30/70).</p>
+            <p><strong>When:</strong> Confirma el ciclo.</p>
+            <p><strong>Then:</strong> Suma +RD$ 120 ahorro / +RD$ 280 deuda y activa lista móvil.</p>
+          </div>
+          <div class="ca-card">
+            <div class="ca-id">CA-13</div>
+            <div class="ca-title">Vista móvil estricta</div>
+            <p><strong>Given:</strong> Ciclo con 7 aprobados, 2 podados, 1 inventario.</p>
+            <p><strong>When:</strong> Abre la app móvil nativa.</p>
+            <p><strong>Then:</strong> Renderiza solo los 7 ítems aprobados sin edición ni KPIs.</p>
+          </div>
+          <div class="ca-card">
+            <div class="ca-id">CA-14</div>
+            <div class="ca-title">Checklist offline y reconexión</div>
+            <p><strong>Given:</strong> Lista cargada en el dispositivo móvil.</p>
+            <p><strong>When:</strong> Pierde señal, marca 3 ítems y reconecta.</p>
+            <p><strong>Then:</strong> Conserva 3 / 7 local y vacía la cola idempotente en la BD.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="arquitectura">
+        <h3>4. Plan Técnico, Esquema y Contratos</h3>
+        <p class="lead">Estructura de monorepo, extensión mínima de persistencia y endpoints nuevos en ElysiaJS.</p>
+
+        <pre class="tree">babilonia-compras/
+├── src/
+│   ├── domain/                  # Fase 1 (intacto): motor lógico puro
+│   ├── infrastructure/db/       # Fase 2 + is_purchased / purchased_at en cycle_items
+│   └── api/                     # ElysiaJS + @elysiajs/cors + routes/types/
+├── apps/
+│   ├── desktop/                 # Electrobun (Bun main + React/Tailwind UI + api/types/)
+│   └── mobile/                  # App móvil nativa (solo checklist + progreso + cola offline)
+└── drizzle/                     # Migraciones SQL (incluyendo migración de checklist)</pre>
+
+        <div class="table-wrap" style="margin-top:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Contrato / Ruta</th>
+                <th>Propósito</th>
+                <th>Garantía</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">cycle_items.is_purchased / purchased_at</td><td>Estado de ejecución en pasillo.</td><td>No altera precio, cantidad ni snapshot histórico.</td></tr>
+              <tr><td class="mono">GET /api/cycles/active</td><td>Último ciclo confirmado filtrado para móvil.</td><td>Solo <code>aprobado</code> / <code>sustituido</code>; <code>404</code> si vacío.</td></tr>
+              <tr><td class="mono">PATCH /api/cycles/:cycleId/items/:itemId/purchase</td><td>Sincroniza <code>{ isPurchased }</code>.</td><td>Idempotente; soporta replay de cola offline.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>Convención de tipos:</strong> Todo contrato nuevo se ubica en subcarpetas <code>types/</code> dedicadas (p. ej. <code>src/api/routes/types/</code>, <code>apps/desktop/src/ui/api/types/</code>, <code>apps/mobile/src/types/</code>) en lugar de mezclarse con la lógica.
+        </div>
+      </section>
+
+      <section class="doc-section" id="checklist">
+        <h3>5. Checklist Interactivo de Tareas (T-20 a T-29)</h3>
+        <p class="lead">Marca cada tarea conforme avances. El progreso se guarda automáticamente en tu navegador.</p>
+
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Filtrar tareas">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">Todas (10)</button>
+            <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">Pendientes</button>
+            <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">Completadas</button>
+            <button type="button" class="filter-btn" data-filter="parallel" aria-pressed="false">Paralelizables</button>
+          </div>
+          <button type="button" class="action-btn danger" id="resetChecklistBtn">Reiniciar checklist</button>
+        </div>
+
+        <div id="checklistContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const TASKS = [
+      {
+        id: "T-20",
+        milestone: "Hito 1 · Base de Datos Compartida, API y Contratos",
+        title: "Migración de Checklist en cycle_items",
+        desc: "Agregar is_purchased y purchased_at en Drizzle y generar migración sin alterar campos financieros del snapshot.",
+        trace: "RF-25, CA-08",
+        deps: "Fase 2 cerrada",
+        dod: "Migración aplicada en :memory: y bunx tsc --noEmit en verde.",
+        parallel: false
+      },
+      {
+        id: "T-21",
+        milestone: "Hito 1 · Base de Datos Compartida, API y Contratos",
+        title: "Endpoints de Ciclo Activo y Checklist en Elysia",
+        desc: "Crear contratos en src/api/routes/types/, habilitar @elysiajs/cors y exponer GET /api/cycles/active y PATCH .../purchase.",
+        trace: "RF-22, RF-23, RF-25, CA-13",
+        deps: "T-20",
+        dod: "Pruebas HTTP en :memory: cubriendo 200, 404 e idempotencia.",
+        parallel: false
+      },
+      {
+        id: "T-22",
+        milestone: "Hito 2 · Aplicación de Escritorio (Electrobun)",
+        title: "Setup de Electrobun y Cliente API Tipado",
+        desc: "Inicializar apps/desktop con Electrobun + React + Tailwind, proceso Bun para BD compartida y api-client.types.ts.",
+        trace: "RNF-09, RNF-12, RNF-13",
+        deps: "T-21",
+        dod: "Ventana nativa abre y consulta /health sin errores.",
+        parallel: true
+      },
+      {
+        id: "T-23",
+        milestone: "Hito 2 · Aplicación de Escritorio (Electrobun)",
+        title: "Vistas de Catálogo e Inventario",
+        desc: "Pantallas de CRUD de /api/products y actualización rápida de /api/inventory con vencimiento opcional.",
+        trace: "RF-16, RF-17, CA-06",
+        deps: "T-22",
+        dod: "Altas, bajas, ediciones e inventario reflejados en la BD compartida.",
+        parallel: false
+      },
+      {
+        id: "T-24",
+        milestone: "Hito 2 · Aplicación de Escritorio (Electrobun)",
+        title: "Planificador en Cascada y Simulación",
+        desc: "Formulario RD$, horizonte, buffer 0–5%, sliders sincronizados a 100% y vista de bloques ALTA/MEDIA/BAJA.",
+        trace: "RF-18, RF-19, CA-10, CA-11",
+        deps: "T-23",
+        dod: "Simular no altera historial; bloquea sumas distintas de 100%.",
+        parallel: false
+      },
+      {
+        id: "T-25",
+        milestone: "Hito 2 · Aplicación de Escritorio (Electrobun)",
+        title: "Confirmación de Ciclo, Historial y Acelerador Babilónico",
+        desc: "Conectar POST /api/cycles, resumen de sobrante repartido, historial y GET /api/cycles/impact.",
+        trace: "RF-20, RF-21, CA-09, CA-12",
+        deps: "T-24",
+        dod: "Confirmar actualiza acumulado y publica el ciclo activo.",
+        parallel: false
+      },
+      {
+        id: "T-26",
+        milestone: "Hito 3 · App Móvil Nativa de Supermercado",
+        title: "Setup de App Móvil Nativa y Tipos de Checklist",
+        desc: "Inicializar apps/mobile nativa (React Native / Expo TS), checklist.types.ts y ruta única de ejecución.",
+        trace: "RF-23, RNF-10",
+        deps: "T-21",
+        dod: "Compila mostrando únicamente la vista de checklist.",
+        parallel: true
+      },
+      {
+        id: "T-27",
+        milestone: "Hito 3 · App Móvil Nativa de Supermercado",
+        title: "Persistencia Local y Cola Offline Idempotente",
+        desc: "Almacenamiento nativo del snapshot, reinicio ante nuevo cycleId y cola pendingSync deduplicada por itemId.",
+        trace: "RF-25, RNF-11, CA-14",
+        deps: "T-26",
+        dod: "Pruebas unitarias verificando 3 / 7 offline y vaciado al reconectar.",
+        parallel: false
+      },
+      {
+        id: "T-28",
+        milestone: "Hito 3 · App Móvil Nativa de Supermercado",
+        title: "Checklist Táctil y Progreso en RD$",
+        desc: "UI mobile-first de alto contraste (≥ 44×44 px), agrupación por prioridad, marcado optimista y subtotal en RD$.",
+        trace: "RF-22, RF-24, RNF-10, RNF-12",
+        deps: "T-27",
+        dod: "Solo ítems aprobados/sustituidos y sincronización en BD compartida.",
+        parallel: false
+      },
+      {
+        id: "T-29",
+        milestone: "Hito 4 · Verificación Integral",
+        title: "Cierre de Suite y Flujo Cruzado Escritorio ↔ Móvil",
+        desc: "Validar tsc, bun test y recorrido completo: confirmar en escritorio → marcar offline en móvil → verificar BD.",
+        trace: "CA-10 a CA-14",
+        deps: "T-25, T-28",
+        dod: "Cero errores, pruebas en verde y commit/tag de cierre de Fase 3.",
+        parallel: false
+      }
+    ];
+
+    const STORAGE_KEY_TASKS = "babilonia_phase3_checklist_v1";
+    const STORAGE_KEY_THEME = "babilonia_phase3_theme_v1";
+
+    let completedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_TASKS) || "[]"));
+    let activeFilter = "all";
+
+    const applyTheme = (mode) => {
+      const root = document.documentElement;
+      if (mode === "system") {
+        root.removeAttribute("data-theme");
+      } else {
+        root.setAttribute("data-theme", mode);
+      }
+      localStorage.setItem(STORAGE_KEY_THEME, mode);
+      document.querySelectorAll(".theme-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.themeChoice === mode));
+      });
+    };
+
+    const updateProgress = () => {
+      const total = TASKS.length;
+      const done = TASKS.filter((t) => completedIds.has(t.id)).length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("progressRatio").textContent = `${done} / ${total}`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("progressPercent").textContent = `${pct}% completado · Guardado local`;
+      document.querySelector(".progress-bar").setAttribute("aria-valuenow", String(pct));
+    };
+
+    const renderTasks = () => {
+      const container = document.getElementById("checklistContainer");
+      const filtered = TASKS.filter((t) => {
+        const isDone = completedIds.has(t.id);
+        if (activeFilter === "pending") return !isDone;
+        if (activeFilter === "completed") return isDone;
+        if (activeFilter === "parallel") return t.parallel;
+        return true;
+      });
+
+      const groups = [...new Set(filtered.map((t) => t.milestone))];
+      if (groups.length === 0) {
+        container.innerHTML = `<div class="panel" style="text-align:center;color:var(--text-muted);">No hay tareas que coincidan con este filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = groups.map((group) => {
+        const items = filtered.filter((t) => t.milestone === group);
+        const groupDone = items.filter((t) => completedIds.has(t.id)).length;
+        return `
+          <div class="milestone-group">
+            <div class="milestone-header">
+              <span>${group}</span>
+              <span class="tabular">${groupDone} / ${items.length}</span>
+            </div>
+            <div class="task-list">
+              ${items.map((t) => {
+                const checked = completedIds.has(t.id);
+                return `
+                  <label class="task-item ${checked ? "completed" : ""}">
+                    <input type="checkbox" class="task-check" data-task-id="${t.id}" ${checked ? "checked" : ""} />
+                    <div>
+                      <div class="task-top">
+                        <span class="task-id">${t.id}</span>
+                        <span class="task-title">${t.title}</span>
+                        ${t.parallel ? `<span class="task-tag">Paralelizable</span>` : ""}
+                      </div>
+                      <p class="task-desc">${t.desc}</p>
+                      <div class="task-meta">
+                        <span><strong>Trazabilidad:</strong> ${t.trace}</span>
+                        <span><strong>Deps:</strong> ${t.deps}</span>
+                        <span><strong>DoD:</strong> ${t.dod}</span>
+                      </div>
+                    </div>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".task-check").forEach((checkbox) => {
+        checkbox.addEventListener("change", (e) => {
+          const id = e.target.dataset.taskId;
+          if (e.target.checked) completedIds.add(id);
+          else completedIds.delete(id);
+          localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify([...completedIds]));
+          updateProgress();
+          renderTasks();
+        });
+      });
+    };
+
+    document.querySelectorAll(".theme-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice));
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+        renderTasks();
+      });
+    });
+
+    document.getElementById("resetChecklistBtn").addEventListener("click", () => {
+      completedIds = new Set();
+      localStorage.removeItem(STORAGE_KEY_TASKS);
+      updateProgress();
+      renderTasks();
+    });
+
+    const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || "system";
+    applyTheme(savedTheme);
+    updateProgress();
+    renderTasks();
+  </script>
+</body>
+</html>

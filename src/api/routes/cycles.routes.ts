@@ -13,9 +13,11 @@ import type {
   CycleExecutionBody,
   CyclesImpactResponse,
 } from "./types/cycles-routes.types";
-
+import type { PurchasePatchBody } from "./types/checklist-routes.types";
 const UuidParamSchema = z.uuid("El identificador debe ser un UUID válido");
-
+const PurchaseBodySchema = z.object({
+  isPurchased: z.boolean(),
+});
 const parseExecutionBody = (body: unknown): CycleExecutionBody => {
   if (typeof body !== "object" || body === null) {
     return {};
@@ -65,7 +67,13 @@ export const createCyclesRoutes = (
 
   return new Elysia({ name: "cycles-routes", prefix: "/api/cycles" })
     .get("", async () => cyclesRepo.findAll())
-
+    .get("/active", async () => {
+      const active = await cyclesRepo.findLatestActiveChecklist();
+      if (!active) {
+        throw notFound("No existe un ciclo confirmado activo");
+      }
+      return active;
+    })
     .get("/impact", async (): Promise<CyclesImpactResponse> => {
       const history = await cyclesRepo.getSurplusHistory();
       const accumulatedSavings = sumMoney(
@@ -94,7 +102,28 @@ export const createCyclesRoutes = (
 
       return cycle;
     })
+    .patch(
+      "/:cycleId/items/:itemId/purchase",
+      async ({ params, body }) => {
+        const cycleId = UuidParamSchema.parse(params.cycleId);
+        const itemId = UuidParamSchema.parse(params.itemId);
+        const parsedBody: PurchasePatchBody = PurchaseBodySchema.parse(body);
 
+        const updated = await cyclesRepo.updateItemPurchaseState(
+          cycleId,
+          itemId,
+          parsedBody.isPurchased,
+        );
+
+        if (!updated) {
+          throw notFound(
+            `Ítem ${itemId} no encontrado en el ciclo ${cycleId}`,
+          );
+        }
+
+        return updated;
+      },
+    )
     .post("/simulate", async ({ body }) => executePlan(body))
 
     .post("", async ({ body, set }): Promise<CreateCycleResponse> => {

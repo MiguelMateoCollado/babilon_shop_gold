@@ -3,6 +3,21 @@ import type { ShoppingCyclePlan } from "../../../../domain/shopping/shopping.ser
 import type { PersistedShoppingCycle } from "../../mappers/types/cycle.db-types";
 import type { InventoryItem } from "../../../../domain/shopping/shopping.types";
 import type { Product } from "../../../../domain/shopping/shopping.types";
+import type { PersistedCycleItem } from "../../mappers/types/cycle.db-types";
+
+export interface ActiveCycleChecklist {
+  readonly cycleId: string;
+  readonly cycleStartDate: Date;
+  readonly budgetCap: number;
+  readonly totalAllocated: number;
+  readonly items: readonly PersistedCycleItem[];
+}
+
+export interface PurchaseUpdateResult {
+  readonly itemId: string;
+  readonly isPurchased: boolean;
+  readonly purchasedAt: Date | null;
+}
 
 export interface CyclesRepository {
   readonly createFromPlan: (
@@ -13,6 +28,13 @@ export interface CyclesRepository {
   readonly findByIdWithItems: (
     id: string,
   ) => Promise<PersistedShoppingCycle | null>;
+  readonly findLatestActiveChecklist: () => Promise<ActiveCycleChecklist | null>;
+  readonly updateItemPurchaseState: (
+    cycleId: string,
+    itemId: string,
+    isPurchased: boolean,
+    now?: Date,
+  ) => Promise<PurchaseUpdateResult | null>;
   readonly getSurplusHistory: () => Promise<readonly SurplusDistribution[]>;
 }
 

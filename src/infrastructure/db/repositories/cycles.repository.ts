@@ -1,14 +1,15 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 
 import {
   mapCycleRowToDomain,
   mapCycleRowToSurplusDistribution,
-  mapPlanToCycleInsertPayload,
+  mapPlanToCycleInsertPayload,mapCycleItemRowToDomain
 } from "../mappers/cycle.db-mapper";
 import { cycleItemsTable } from "../schema/cycle-items.table";
 import { cyclesTable } from "../schema/cycles.table";
 import type { CyclesRepository } from "./types/repositories-types";
+
 export const createCyclesRepository = (
   db: LibSQLDatabase,
 ): CyclesRepository => ({
@@ -27,10 +28,7 @@ export const createCyclesRepository = (
 
       const insertedItems =
         items.length > 0
-          ? await tx
-              .insert(cycleItemsTable)
-              .values([...items])
-              .returning()
+          ? await tx.insert(cycleItemsTable).values([...items]).returning()
           : [];
 
       return mapCycleRowToDomain(insertedCycle, insertedItems);
@@ -64,6 +62,66 @@ export const createCyclesRepository = (
     return mapCycleRowToDomain(cycleRow, itemRows);
   },
 
+  findLatestActiveChecklist: async () => {
+    const [latestCycle] = await db
+      .select()
+      .from(cyclesTable)
+      .orderBy(desc(cyclesTable.createdAt))
+      .limit(1);
+
+    if (!latestCycle) {
+      return null;
+    }
+
+    const activeRows = await db
+      .select()
+      .from(cycleItemsTable)
+      .where(
+        and(
+          eq(cycleItemsTable.cycleId, latestCycle.id),
+          inArray(cycleItemsTable.status, ["aprobado", "sustituido"]),
+        ),
+      );
+
+    return {
+      cycleId: latestCycle.id,
+      cycleStartDate: latestCycle.cycleStartDate,
+      budgetCap: latestCycle.budgetCap,
+      totalAllocated: latestCycle.totalAllocated,
+      items: activeRows.map(mapCycleItemRowToDomain),
+    };
+  },
+
+  updateItemPurchaseState: async (cycleId, itemId, isPurchased, now = new Date()) => {
+    const [updated] = await db
+      .update(cycleItemsTable)
+      .set({
+        isPurchased,
+        purchasedAt: isPurchased ? now : null,
+      })
+      .where(
+        and(
+          eq(cycleItemsTable.cycleId, cycleId),
+          eq(cycleItemsTable.id, itemId),
+        ),
+      )
+      .returning({
+        id: cycleItemsTable.id,
+        isPurchased: cycleItemsTable.isPurchased,
+        purchasedAt: cycleItemsTable.purchasedAt,
+      });
+
+    if (!updated) {
+      return null;
+    }
+
+    return {
+      itemId: updated.id,
+      isPurchased: updated.isPurchased,
+      purchasedAt: updated.purchasedAt ?? null,
+    };
+  },
+
   getSurplusHistory: async () => {
     const rows = await db
       .select({
@@ -74,8 +132,8 @@ export const createCyclesRepository = (
         debtAmount: cyclesTable.debtAmount,
       })
       .from(cyclesTable)
-      .orderBy(asc(cyclesTable.createdAt));
+      .orderBy(desc(cyclesTable.createdAt));
 
-    return rows.map(mapCycleRowToSurplusDistribution);
+    return [...rows].reverse().map(mapCycleRowToSurplusDistribution);
   },
 });

@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@elysiajs/cors": "^1.4.3",
     "@libsql/client": "^0.18.0",
     "dayjs": "^1.11.23",
     "decimal.js": "^10.6.0",

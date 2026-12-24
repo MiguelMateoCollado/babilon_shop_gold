@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import type { InventoryRepository } from "./types/repostories-types";
+import type { InventoryRepository } from "./types/repositories-types";
 import {
   mapDomainInventoryToUpsert,
   mapInventoryRowToDomain,

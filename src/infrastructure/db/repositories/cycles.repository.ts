@@ -8,7 +8,7 @@ import {
 } from "../mappers/cycle.db-mapper";
 import { cycleItemsTable } from "../schema/cycle-items.table";
 import { cyclesTable } from "../schema/cycles.table";
-import type { CyclesRepository } from "./types/repostories-types";
+import type { CyclesRepository } from "./types/repositories-types";
 export const createCyclesRepository = (
   db: LibSQLDatabase,
 ): CyclesRepository => ({

@@ -41,7 +41,7 @@ describe("cycle.db-mapper", () => {
     const ids = [
       "01950a1b-7c3e-7000-8000-000000000090",
       "01950a1b-7c3e-7000-8000-000000000091",
-    ];
+    ] as const;
     const payload = mapPlanToCycleInsertPayload(
       planResult.data,
       () => ids[seq++] ?? "01950a1b-7c3e-7000-8000-000000000099",

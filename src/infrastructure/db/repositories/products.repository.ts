@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import type { ProductsRepository } from "./types/repostories-types";
+import type { ProductsRepository } from "./types/repositories-types";
 import {
   mapDomainProductToInsert,
   mapDomainProductToUpdate,

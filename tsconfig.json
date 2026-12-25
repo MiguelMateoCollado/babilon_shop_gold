@@ -8,7 +8,18 @@
     "jsx": "react-jsx",
     "allowJs": true,
     "types": ["bun"],
-    
+    "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
     // Bundler mode
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,

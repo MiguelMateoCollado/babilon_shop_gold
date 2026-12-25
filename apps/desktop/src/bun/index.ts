@@ -1,31 +1,16 @@
-import { BrowserWindow, Updater } from "electrobun/main";
+import { BrowserWindow } from "electrobun/main";
+const DEFAULT_API_URL = "http://localhost:3000";
+const DEFAULT_VIEW_URL = "views://mainview/index.html";
 
-const DEV_SERVER_PORT = 5173;
-const DEV_SERVER_URL = `http://localhost:${DEV_SERVER_PORT}`;
-
-// Check if Vite dev server is running for HMR
-async function getMainViewUrl(): Promise<string> {
-	const channel = await Updater.localInfo.channel();
-	if (channel === "dev") {
-		try {
-			await fetch(DEV_SERVER_URL, { method: "HEAD" });
-			console.log(`HMR enabled: Using Vite dev server at ${DEV_SERVER_URL}`);
-			return DEV_SERVER_URL;
-		} catch {
-			console.log(
-				"Vite dev server not running. Run 'hutch run dev:hmr' for HMR support.",
-			);
-		}
-	}
-	return "views://mainview/index.html";
-}
-
-// Create the main application window
-const url = await getMainViewUrl();
-
+const apiBaseUrl = process.env["BABILONIA_API_URL"] ?? DEFAULT_API_URL;
+const viewUrl =
+  process.env["BABILONIA_DESKTOP_VIEW_URL"] ??
+  process.env["BABILONIA_DESKTOP_UI_URL"] ??
+  DEFAULT_VIEW_URL;
+  
 const mainWindow = new BrowserWindow({
 	title: "React + Tailwind + Vite",
-	url,
+	url: viewUrl,
 	frame: {
 		width: 900,
 		height: 700,
@@ -34,4 +19,7 @@ const mainWindow = new BrowserWindow({
 	},
 });
 
-console.log("React Tailwind Vite app started!");
+console.log(
+  `Electrobun iniciado | Vista: ${viewUrl} | API compartida: ${apiBaseUrl}`,
+);
+void mainWindow;
